@@ -2,19 +2,78 @@
 header('Content-Type: text/html; charset=UTF-8');
 header('Referrer-Policy: no-referrer');
 header("Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; form-action 'none'; base-uri 'none'");
+
+// Optional canonical address, including the installation directory.
+$base = getenv('PORTFOLIO_URL') ?: '';
+if ($base === '') {
+    $host = strtolower($_SERVER['HTTP_HOST'] ?? '');
+    if (!preg_match('/^[a-z0-9.-]+(?::[0-9]{1,5})?$/D', $host)
+        || !filter_var(explode(':', $host)[0], FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)) {
+        http_response_code(400);
+        exit;
+    }
+    $dir = trim(dirname($_SERVER['SCRIPT_NAME'] ?? '/index.php'), '/.');
+    $base = 'https://' . $host . ($dir === '' ? '' : '/' . implode('/', array_map('rawurlencode', explode('/', $dir))));
+}
+$url = rtrim($base, '/') . '/';
+$image = $url . 'samuel-lehar.png';
+$title = 'Samuel Lehar – portfolio studenta informatiky';
+$description = 'Jsem Samuel Lehar, student informatiky. Prohlédni si můj první web v PHP, vyzkoušej příkazy v terminálu a zjisti, jak řeším přístupnost.';
+$alt = 'Samuel Lehar, student informatiky. Vedle jména je kresba retro počítače se zeleným kurzorem.';
+$esc = static function ($value) {
+    return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+};
 ?><!doctype html>
 <html lang="cs">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Portfolio studenta informatiky</title>
+<title><?= $esc($title) ?></title>
+<meta name="description" content="<?= $esc($description) ?>">
+<meta name="author" content="Samuel Lehar">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="<?= $esc($url) ?>">
+<meta property="og:type" content="profile">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:site_name" content="Samuel Lehar">
+<meta property="og:title" content="<?= $esc($title) ?>">
+<meta property="og:description" content="<?= $esc($description) ?>">
+<meta property="og:url" content="<?= $esc($url) ?>">
+<meta property="og:image" content="<?= $esc($image) ?>">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="<?= $esc($alt) ?>">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="<?= $esc($title) ?>">
+<meta name="twitter:description" content="<?= $esc($description) ?>">
+<meta name="twitter:image" content="<?= $esc($image) ?>">
+<meta name="twitter:image:alt" content="<?= $esc($alt) ?>">
+<script type="application/ld+json">
+<?= json_encode([
+    '@context' => 'https://schema.org',
+    '@type' => 'ProfilePage',
+    'name' => $title,
+    'url' => $url,
+    'inLanguage' => 'cs',
+    'description' => $description,
+    'mainEntity' => [
+        '@type' => 'Person',
+        'name' => 'Samuel Lehar',
+        'url' => $url,
+        'description' => 'Student informatiky'
+    ]
+], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>
+</script>
 <link rel="stylesheet" href="style.min.css">
 <script src="script.min.js" defer></script>
+</head>
 <body><a class="skip" href="#about">Přeskočit na obsah</a><header id="top" tabindex="-1"><a class="logo" href="#top" aria-label="student@localhost – Domů"><b aria-hidden="true">&gt;_</b><span>student@localhost</span></a><button type="button" id="toggle" aria-expanded="false" aria-controls="navigation">Menu<span aria-hidden="true"></span></button><nav id="navigation" aria-label="Hlavní navigace"><a href="#about">o-mně</a><a href="#projects">projekty</a><a href="#terminal">terminál</a><a href="#reading">čtení</a></nav></header>
 <main>
 <section id="about" aria-label="O mně" tabindex="-1">
 <div><div class="prompt" aria-hidden="true"><i>student</i><em> ~ </em>$ whoami</div>
 <h1 lang="en">computer <br>science <br>student</h1>
-<p>Studuju informatiku a zkouším, co zvládnu naprogramovat s pomocí umělé inteligence (AI). Začínám tímhle webem.</p></div>
+<p>Jsem Samuel Lehar. Studuju informatiku a zkouším, co zvládnu naprogramovat s pomocí umělé inteligence (AI). Začínám tímhle webem.</p></div>
 <svg viewBox="0 0 180 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" shape-rendering="crispEdges">
 <defs>
 <pattern id="dots" width="2" height="2" patternUnits="userSpaceOnUse"><path fill="#101b29" d="M0 0h1v1H0zM1 1h1v1H1z"/></pattern>

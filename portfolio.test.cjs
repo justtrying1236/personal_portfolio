@@ -110,3 +110,15 @@ test('spuštění skriptu v prostředí bez CommonJS',()=>{
   assert(listeners.has(name),name);
  }
 });
+
+test('metadata sdílení a velikost obrázku',()=>{
+ assert.match(html, /<meta name="author" content="Samuel Lehar">/);
+ assert.match(html, /<link rel="canonical"/);
+ assert.match(html, /<script type="application\/ld\+json">/);
+ for(const key of ['title','description','image','image:alt']){
+  assert(html.includes('property="og:'+key+'"'));
+  assert(html.includes('name="twitter:'+key+'"'));
+ }
+ const png=fs.readFileSync(path.join(__dirname,'samuel-lehar.png'));
+ assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1200,630]);
+});
