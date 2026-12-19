@@ -1,26 +1,43 @@
 <?php
+declare(strict_types=1);
+
 header('Content-Type: text/html; charset=UTF-8');
 header('Referrer-Policy: no-referrer');
 header("Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; form-action 'none'; base-uri 'none'");
 
-// Optional canonical address, including the installation directory.
-$base = getenv('PORTFOLIO_URL') ?: '';
-if ($base === '') {
-    $host = strtolower($_SERVER['HTTP_HOST'] ?? '');
-    if (!preg_match('/^[a-z0-9.-]+(?::[0-9]{1,5})?$/D', $host)
-        || !filter_var(explode(':', $host)[0], FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)) {
-        http_response_code(400);
-        exit;
+// PORTFOLIO_URL can override the address when deployed behind a proxy.
+$canonicalUrl = static function (string $base, string $host, string $script): string {
+    if ($base !== '') {
+        return rtrim($base, '/') . '/';
     }
-    $dir = trim(dirname($_SERVER['SCRIPT_NAME'] ?? '/index.php'), '/.');
-    $base = 'https://' . $host . ($dir === '' ? '' : '/' . implode('/', array_map('rawurlencode', explode('/', $dir))));
+
+    $host = strtolower($host);
+    [$domain, $port] = array_pad(explode(':', $host, 2), 2, null);
+    if (!filter_var($domain, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)
+        || ($port !== null && (!preg_match('/^[0-9]{1,5}$/D', $port) || (int) $port < 1 || (int) $port > 65535))) {
+        throw new InvalidArgumentException('Invalid HTTP host');
+    }
+
+    $directory = trim(dirname($script), '/.');
+    $path = $directory === '' ? '' : implode('/', array_map('rawurlencode', explode('/', $directory))) . '/';
+    return 'https://' . $host . '/' . $path;
+};
+
+try {
+    $url = $canonicalUrl(
+        getenv('PORTFOLIO_URL') ?: '',
+        $_SERVER['HTTP_HOST'] ?? '',
+        $_SERVER['SCRIPT_NAME'] ?? '/index.php',
+    );
+} catch (InvalidArgumentException) {
+    http_response_code(400);
+    exit;
 }
-$url = rtrim($base, '/') . '/';
 $image = $url . 'samuel-lehar.png';
 $title = 'Samuel Lehar – portfolio studenta informatiky';
 $description = 'Jsem Samuel Lehar, student informatiky. Prohlédni si můj první web v PHP, vyzkoušej příkazy v terminálu a zjisti, jak řeším přístupnost.';
 $alt = 'Samuel Lehar, student informatiky. Vedle jména je kresba retro počítače se zeleným kurzorem.';
-$esc = static function ($value) {
+$esc = static function (string $value): string {
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 };
 ?><!doctype html>
@@ -63,7 +80,7 @@ $esc = static function ($value) {
         'url' => $url,
         'description' => 'Student informatiky'
     ]
-], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>
+], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>
 </script>
 <link rel="stylesheet" href="style.min.css">
 <script src="script.min.js" defer></script>
