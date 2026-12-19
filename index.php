@@ -44,6 +44,9 @@ $esc = static function (string $value): string {
 <html lang="cs">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= $esc($title) ?></title>
 <meta name="description" content="<?= $esc($description) ?>">

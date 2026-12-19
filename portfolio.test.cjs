@@ -122,3 +122,14 @@ test('metadata sdílení a velikost obrázku',()=>{
  const png=fs.readFileSync(path.join(__dirname,'samuel-lehar.png'));
  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1200,630]);
 });
+test('ikony prohlížeče a plochy',()=>{
+ for(const file of ['favicon.svg','favicon.ico','apple-touch-icon.png']){
+  assert(html.includes('href="'+file+'"'));
+  assert(fs.statSync(path.join(__dirname,file)).size>0);
+ }
+ const ico=fs.readFileSync(path.join(__dirname,'favicon.ico'));
+ assert.equal(ico.readUInt16LE(4),3);
+ assert.deepEqual([ico[6],ico[22],ico[38]],[16,32,48]);
+ const png=fs.readFileSync(path.join(__dirname,'apple-touch-icon.png'));
+ assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[180,180]);
+});
