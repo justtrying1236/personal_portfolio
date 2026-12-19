@@ -1,0 +1,21 @@
+name: Portfolio tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: JavaScript and asset tests
+        run: node --test portfolio.test.cjs
+      - name: PHP 8.5 syntax and rendered HTML
+        run: |
+          docker run --rm --network none -v "$PWD:/app:ro" -w /app php:8.5-cli php -l index.php
+          docker run --rm --network none -e HTTP_HOST=samuellehar.cz -v "$PWD:/app:ro" -w /app php:8.5-cli php -d display_errors=1 -d error_reporting=-1 index.php > "$RUNNER_TEMP/portfolio.html"
+          grep -Fq 'href="https://samuellehar.cz/"' "$RUNNER_TEMP/portfolio.html"
+          grep -Fq '</html>' "$RUNNER_TEMP/portfolio.html"
+          ! grep -Ei 'warning:|deprecated:|fatal error:' "$RUNNER_TEMP/portfolio.html"
