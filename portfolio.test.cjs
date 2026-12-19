@@ -1,0 +1,98 @@
+const {test,describe}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const files=['index.php','portfolio/dist/index.html'].filter(f=>fs.existsSync(path.join(__dirname,f)));
+assert(files.length,'Přidej index.php do složky s testem.');
+for(const file of files) describe(file,()=>{
+ const html=fs.readFileSync(path.join(__dirname,file),'utf8');
+ const js=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+ const interpret=Function(js.split('const input')[0]+';return interpret')();
+ const error=['Neznámý příkaz. Pro nápovědu napiš help.',null,true];
+ const cases=[
+ ['whoami',['Student informatiky','about']],['  WhOaMi  ',['Student informatiky','about']],
+ ['ls',['portfolio/','projects']],['ls ./projekty',['portfolio/','projects']],
+ [' LS\t  ./PROJEKTY ',['portfolio/','projects']],['clear',['']],['CLEAR ',['']],
+ ['',error],['   ',error],['<img>',error],['lsx',error],['a'.repeat(80),error],['ls ./jiné',error],['help clear',error],['constructor',error]
+ ];
+ for(const [input,expected] of cases)test(JSON.stringify(input),()=>assert.deepEqual(interpret(input),expected));
+ test('help popisuje všechny volby',()=>assert.deepEqual(interpret('Help')[0].split('\n').map(x=>x.split(' ')[0]),['whoami','ls','help','clear']));
+ test('výsledky nejsou sdílené',()=>{const r=interpret('ls');r[0]='x';assert.deepEqual(interpret('ls'),['portfolio/','projects'])});
+ function setup(){
+  let focus;const frames=[],els={},handlers={};
+  const get=id=>els[id]??={dataset:{},focus(){focus=id},select(){this.selected=true},setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]},scrollIntoView(){assert.equal(focus,id)},addEventListener(k,f){handlers[id+k]=f}};
+  const buttons=['whoami','ls','help','clear'].map(textContent=>Object.assign(get(textContent),{textContent}));
+  const run=Function('document','requestAnimationFrame',js+';return run')({querySelector:get,querySelectorAll:()=>buttons,getElementById:get},cb=>frames.push(cb));
+  return {run,handlers,focus:()=>focus,flush:()=>frames.splice(0).forEach(f=>f()),input:get('#cmd'),out:get('output'),details:get('#projects details')};
+ }
+ for(const [name,target] of [['ls','projects'],['whoami','about'],['help','#cmd'],['clear','#cmd']])test('tlačítko '+name,()=>{
+  const t=setup();t.handlers[name+'click']();t.flush();assert.equal(t.focus(),target);assert.equal(t.out.textContent,interpret(name)[0]);assert.equal(!!t.details.open,name==='ls');
+ });
+ test('chybný vstup lze opravit',()=>{const t=setup();t.input.value='x';t.run('x');t.flush();assert.equal(t.input.value,'x');assert(t.input.selected);assert.equal(t.input['aria-invalid'],'true');assert.equal(t.input['aria-describedby'],'hint result');t.handlers['#cmdinput']();assert.equal(t.input['aria-invalid'],undefined);assert.equal(t.input['aria-describedby'],'hint')});
+ test('odeslání zabrání načtení nové stránky',()=>{const t=setup();let prevented=false;t.input.value='ls';t.handlers.formsubmit({preventDefault(){prevented=true}});assert(prevented);assert.equal(t.input.value,'');assert(t.details.open)});
+ test('clear zruší čekající zprávu',()=>{const t=setup();t.run('help');t.run('clear');t.flush();assert.equal(t.out.textContent,'')});
+ test('poslední příkaz má přednost',()=>{const t=setup();t.run('x');t.run('whoami');t.flush();assert.equal(t.out.textContent,'Student informatiky');assert.equal(t.input['aria-invalid'],'false')});
+ test('opakovaná chyba se znovu vypíše',()=>{const t=setup();for(let i=0;i<2;i++){t.run('x');assert.equal(t.out.textContent,'');t.flush();assert.equal(t.out.textContent,error[0])}});
+});
+for(const file of files) describe(file+' – menu',()=>{
+ const html=fs.readFileSync(path.join(__dirname,file),'utf8');
+ const js=html.split('<script>')[2].split('</script>')[0];
+ function setup(){
+  const handlers={},attrs={'aria-expanded':'false'};
+  const element=id=>({addEventListener:(type,fn)=>handlers[id+type]=fn,focus(){doc.activeElement=this}});
+  const link=element('link'),toggle={...element('toggle'),classList:{add:k=>assert.equal(k,'ready')},getAttribute:k=>attrs[k],setAttribute:(k,v)=>attrs[k]=v};
+  const navigation={contains:e=>e===link,querySelector:()=>link};
+  const top={...element('top'),contains:e=>e===link||e===toggle};
+  const doc={...element('doc'),getElementById:id=>({toggle,navigation,top})[id]};
+  const mobile={...element('media'),matches:true};
+  Function('document','window',js)(doc,{matchMedia:q=>{assert.equal(q,'(max-width:760px)');return mobile}});
+  return {handlers,doc,toggle,link,mobile,state:()=>attrs['aria-expanded'],click:handlers.toggleclick};
+ }
+ test('výchozí stav a vazba',()=>{assert.match(html,/id="toggle" aria-expanded="false" aria-controls="navigation"/);assert.match(html,/<nav id="navigation"/)});
+ test('otevření a zavření',()=>{const t=setup();t.click();assert.equal(t.state(),'true');t.click();assert.equal(t.state(),'false')});
+ test('Escape vrací fokus',()=>{const t=setup();t.click();t.handlers.topkeydown({key:'Escape',preventDefault(){}});assert.equal(t.state(),'false');assert.equal(t.doc.activeElement,t.toggle)});
+ test('volba odkazu',()=>{const t=setup();t.click();t.handlers.topclick({target:{closest:()=>t.link}});assert.equal(t.state(),'false')});
+ for(const type of ['docclick','docfocusin'])test(type,()=>{const t=setup();t.click();t.handlers[type]({target:t.link});assert.equal(t.state(),'true');t.handlers[type]({target:{}});assert.equal(t.state(),'false')});
+ test('přepnutí rozložení',()=>{const t=setup();t.click();t.toggle.focus();t.mobile.matches=false;t.handlers.mediachange();assert.equal(t.state(),'false');assert.equal(t.doc.activeElement,t.link);t.mobile.matches=true;t.handlers.mediachange();assert.equal(t.doc.activeElement,t.toggle)});
+});
+for(const file of files) describe(file+' – doplňování',()=>{
+ const html=fs.readFileSync(path.join(__dirname,file),'utf8');
+ const js=html.split('<script>')[1].split('</script>')[0];
+ const complete=Function(js.split('const input')[0]+';return complete')();
+ for(const [v,r] of [['wh','whoami'],['H','help'],['c','clear'],['l','ls'],['ls ','ls ./projekty'],['ls ./p','ls ./projekty'],['ls',null],['',null],[' ',null],['xx',null],['WHOAMI',null],['ls ./projekty',null]])test(JSON.stringify(v),()=>assert.equal(complete(v),r));
+ function setup(){
+  const handlers={},attrs={},output={dataset:{}},input={value:'wh',selectionStart:2,selectionEnd:2,addEventListener:(k,f)=>handlers[k]=f,setAttribute:(k,v)=>attrs[k]=v,removeAttribute:k=>delete attrs[k]};
+  Function('document',js)({querySelector:k=>k==='#cmd'?input:k==='output'?output:{addEventListener(){}},querySelectorAll:()=>[]});
+  const press=options=>{let prevented=false;handlers.keydown({key:'Tab',preventDefault(){prevented=true},...options});return prevented};
+  return {input,press,output,attrs};
+ }
+ test('další Tab uvolní fokus a doplnění nespustí příkaz',()=>{
+  const t=setup();assert(t.press());assert.equal(t.input.value,'whoami');assert.match(t.output.textContent,/whoami/);assert.equal(t.attrs['aria-describedby'],'hint');t.input.selectionStart=t.input.selectionEnd=6;assert(!t.press())
+ });
+ test('modifikátory a psaní zůstávají volné',()=>{const t=setup();for(const k of ['shiftKey','altKey','ctrlKey','metaKey','isComposing','defaultPrevented'])assert(!t.press({[k]:true}));assert(!t.press({key:'Enter'}));t.input.selectionStart=0;assert(!t.press());assert.equal(t.input.value,'wh')});
+ test('prohlášení v patičce',()=>assert.match(html,/<footer>\s*<details id="accessibility"><summary>Prohlášení o přístupnosti/));
+});
+for(const file of files) describe(file+' – patička',()=>{
+ const html=fs.readFileSync(path.join(__dirname,file),'utf8');
+ const js=html.split('<script>')[3].split('</script>')[0];
+ function setup(){
+  const panels=['accessibility','privacy'].map(id=>({
+   id,open:false,events:{},addEventListener(k,f){this.events[k]=f},
+   getBoundingClientRect(){return this.rect},scrollIntoView(arg){this.scroll=arg.block},
+   querySelector(k){assert.equal(k,'summary');return {focus:()=>this.focused=true}}
+  }));
+  Function('document','window',js)({querySelectorAll:k=>{assert.equal(k,'footer details');return panels}},{innerHeight:640});
+  return panels;
+ }
+ test('obě sekce používají nativní rozbalování',()=>{
+  for(const p of setup())assert(html.includes('<details id="'+p.id+'"><summary>'));
+ });
+ for(const [name,top,height,expected] of [['viditelná',100,230,undefined],['částečně pod okrajem',500,300,'nearest'],['delší než obrazovka',490,920,'start'],['již posunutá',-80,910,undefined]])test(name,()=>{
+  for(const p of setup()){p.rect={top,height,bottom:top+height};p.open=true;p.events.toggle();assert.equal(p.scroll,expected)}
+ });
+ test('zavření neposouvá stránku skriptem',()=>{for(const p of setup()){p.events.toggle();assert.equal(p.scroll,undefined)}});
+ test('Escape zavře jen danou sekci a vrátí fokus',()=>{
+  for(const i of [0,1]){const panels=setup();panels.forEach(p=>p.open=true);const p=panels[i];p.events.keydown({key:'Escape',preventDefault(){}});assert(!p.open);assert(p.focused);assert(panels[1-i].open)}
+ });
+ test('Enter, mezerník a Tab zachovají nativní chování',()=>{for(const p of setup()){p.open=true;for(const key of ['Enter',' ','Tab'])p.events.keydown({key});assert(p.open)}});
+});
