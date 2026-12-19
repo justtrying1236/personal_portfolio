@@ -94,7 +94,7 @@ $esc = static function (string $value): string {
 <div><div class="prompt" aria-hidden="true"><i>student</i><em> ~ </em>$ whoami</div>
 <h1 lang="en">computer <br>science <br>student</h1>
 <p>Jsem Samuel Lehar. Studuju informatiku a zkouším, co zvládnu naprogramovat s pomocí umělé inteligence (AI). Začínám tímhle webem.</p></div>
-<svg viewBox="0 0 180 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" shape-rendering="crispEdges">
+<a class="machine" href="#cmd" aria-label="Otevřít terminál"><svg viewBox="0 0 180 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" shape-rendering="crispEdges">
 <defs>
 <pattern id="dots" width="2" height="2" patternUnits="userSpaceOnUse"><path fill="#101b29" d="M0 0h1v1H0zM1 1h1v1H1z"/></pattern>
 <pattern id="scan" width="2" height="3" patternUnits="userSpaceOnUse"><path fill="#194138" d="M0 0h2v1H0z"/></pattern>
@@ -119,16 +119,21 @@ $esc = static function (string $value): string {
 <path fill="#e1edff" d="M42 76l5-6h52l6-46v53H42z"/>
 <path fill="#0b1520" d="M49 27h48v2h3v3h1v35h-2v3h-3v1H50v-1h-3v-3h-1V32h1v-3h2z"/>
 <path fill="url(#scan)" d="M51 30h44v2h3v34h-3v2H51v-2h-2V32h2z"/>
-<path fill="#80ffac" d="M58 40h4v3h4v3h4v5h-4v3h-4v3h-4v-5h4v-2h3v-3h-3v-2h-4zM73 54h14v4H73z"/>
+<g id="screen"><path class="prompt-mark" fill="#80ffac" d="M58 40h4v3h4v3h4v5h-4v3h-4v3h-4v-5h4v-2h3v-3h-3v-2h-4zM73 54h14v4H73z"/>
+<path class="heart" fill="#ff91a4" d="M58 42h4v-4h8v4h5v-4h8v4h4v8h-4v4h-4v4h-4v4h-5v-4h-4v-4h-4v-4h-4z"/>
+<path class="folder" fill="#79c0ff" d="M58 40h12v4h18v16H58z"/>
+<path class="warning" fill="#ffb36b" d="M70 38h6v15h-6zM70 56h6v5h-6z"/>
+<path class="lines" fill="#80ffac" d="M56 39h32v3H56zM56 46h22v3H56zM56 53h29v3H56z"/>
+</g>
 <path fill="#364b68" d="M45 83h8v5h-8zM77 83h25v3H77zM69 105h39v9H69zM39 105h19v9H39z"/>
 <path fill="#0c1726" d="M72 107h33v2H72zM95 111h8v2h-8z"/>
-<path fill="#64fa94" d="M46 84h5v3h-5zM42 108h5v3h-5z"/>
+<path class="led" fill="#64fa94" d="M46 84h5v3h-5zM42 108h5v3h-5z"/>
 <path fill="url(#vent)" d="M114 34h13v13h-13zM114 73h13v12h-13zM119 107h14v7h-14z"/>
 <path fill="#526986" d="M24 134l9-12h75l8 13v5H24z"/>
 <path fill="#c6def5" d="M24 134l9-13h75l8 14H24zM132 123h3v-3h12v2h3v4h2v6h-3v2h-15v-2h-3v-7h1z"/>
 <path fill="#526986" d="M132 125h18v2h-18zM140 120h2v6h-2zM132 131h19v3h-19z"/>
 <path fill="#354b66" d="M34 123h4v2h-4z"/><path fill="#354b66" d="M39 123h4v2h-4z"/><path fill="#354b66" d="M44 123h4v2h-4z"/><path fill="#354b66" d="M49 123h4v2h-4z"/><path fill="#354b66" d="M54 123h4v2h-4z"/><path fill="#354b66" d="M59 123h4v2h-4z"/><path fill="#354b66" d="M64 123h4v2h-4z"/><path fill="#354b66" d="M69 123h4v2h-4z"/><path fill="#354b66" d="M74 123h4v2h-4z"/><path fill="#354b66" d="M79 123h4v2h-4z"/><path fill="#354b66" d="M84 123h4v2h-4z"/><path fill="#354b66" d="M89 123h4v2h-4z"/><path fill="#354b66" d="M94 123h4v2h-4z"/><path fill="#354b66" d="M99 123h4v2h-4z"/><path fill="#354b66" d="M32 126h4v2h-4z"/><path fill="#354b66" d="M37 126h4v2h-4z"/><path fill="#354b66" d="M42 126h4v2h-4z"/><path fill="#354b66" d="M47 126h4v2h-4z"/><path fill="#354b66" d="M52 126h4v2h-4z"/><path fill="#354b66" d="M57 126h4v2h-4z"/><path fill="#354b66" d="M62 126h4v2h-4z"/><path fill="#354b66" d="M67 126h4v2h-4z"/><path fill="#354b66" d="M72 126h4v2h-4z"/><path fill="#354b66" d="M77 126h4v2h-4z"/><path fill="#354b66" d="M82 126h4v2h-4z"/><path fill="#354b66" d="M87 126h4v2h-4z"/><path fill="#354b66" d="M92 126h4v2h-4z"/><path fill="#354b66" d="M97 126h4v2h-4z"/><path fill="#354b66" d="M102 126h4v2h-4z"/><path fill="#354b66" d="M30 129h4v2h-4z"/><path fill="#354b66" d="M35 129h4v2h-4z"/><path fill="#354b66" d="M40 129h4v2h-4z"/><path fill="#354b66" d="M45 129h4v2h-4z"/><path fill="#354b66" d="M50 129h4v2h-4z"/><path fill="#354b66" d="M55 129h4v2h-4z"/><path fill="#354b66" d="M60 129h4v2h-4z"/><path fill="#354b66" d="M65 129h4v2h-4z"/><path fill="#354b66" d="M70 129h4v2h-4z"/><path fill="#354b66" d="M75 129h4v2h-4z"/><path fill="#354b66" d="M80 129h4v2h-4z"/><path fill="#354b66" d="M85 129h4v2h-4z"/><path fill="#354b66" d="M90 129h4v2h-4z"/><path fill="#354b66" d="M95 129h4v2h-4z"/><path fill="#354b66" d="M100 129h4v2h-4z"/><path fill="#354b66" d="M105 129h4v2h-4z"/><path fill="#354b66" d="M50 132h39v2H50z"/>
-</svg>
+</svg><span>Otevřít terminál <span aria-hidden="true">↵</span></span></a>
 </section>
 <section id="projects" aria-label="Projekty" tabindex="-1">
 <h2><span class="sr">Projekty</span><span aria-hidden="true"><i>student</i><em> ~ </em>$ ls <em>./projekty</em></span></h2>
@@ -137,14 +142,15 @@ $esc = static function (string $value): string {
 <dt>PHP <span lang="en">(PHP: Hypertext Preprocessor)</span></dt><dd>Jazyk, ve kterém server připraví stránku pro prohlížeč.</dd>
 <dt>CSS <span lang="en">(Cascading Style Sheets)</span></dt><dd>Pravidla pro vzhled stránky, třeba barvy a velikost písma.</dd>
 <dt>JS <span lang="en">(JavaScript)</span></dt><dd>Jazyk, ve kterém jsem napsal reakce na příkazy.</dd>
-</dl></details>
+</dl><p><a class="repo" href="https://github.com/justtrying1236/personal_portfolio">Zdrojový kód na GitHubu ↗</a></p></details>
 </section>
 <section id="terminal" aria-label="Terminál" tabindex="-1">
 <h2><span class="sr">Terminál</span><span aria-hidden="true"><i>student</i><em> ~ </em>$ help</span></h2>
-<p id="hint">Terminál je pole pro zadávání příkazů. Napiš třeba „wh“ a stiskni Tab pro doplnění na „whoami“. Enter příkaz spustí, druhý Tab tě posune dál. Příkaz můžeš také vybrat tlačítkem.</p>
+<p id="hint">Terminál je pole pro zadávání příkazů. Napiš třeba „wh“ a stiskni Tab pro doplnění na „whoami“. Enter příkaz spustí, druhý Tab tě posune dál. Šipkami ↑ a ↓ procházíš historii. Příkaz můžeš také vybrat tlačítkem.</p>
 <form aria-label="Terminál"><label for="cmd">Příkaz <i aria-hidden="true">$</i></label><div class="entry"><input id="cmd" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="hint" maxlength="80"><button aria-label="Spustit příkaz">↵</button></div></form>
-<div class="row"><button>whoami</button><button>ls</button><button>help</button><button>clear</button></div>
+<div class="row"><button>whoami</button><button>ls</button><button>skills</button><button>source</button><button>history</button><button>help</button><button>clear</button></div>
 <output aria-live="polite" aria-atomic="true" id="result" for="cmd"></output>
+<a class="repo" id="destination" hidden></a>
 <noscript><p>Pro příkazy je potřeba JavaScript. K obsahu se dostaneš i odkazy v záhlaví.</p></noscript>
 </section>
 <section id="reading" aria-labelledby="read-title" tabindex="-1">
@@ -167,5 +173,5 @@ $esc = static function (string $value): string {
 <h3>Co zbývá vyzkoušet</h3>
 <p>Na skutečných zařízeních ještě potřebuji ověřit čtení zpráv terminálu, ovládání klávesnicí, viditelnost zaměření a rozložení při velkém zvětšení. Toto prohlášení se vztahuje na obsah portfolia.</p>
 <a href="#reading">Nastavení čtení</a>
-</details><details id="privacy"><summary>Soukromí a cookies</summary><p>Portfolio nepoužívá vlastní cookies, analytiku ani reklamu. Příkazy se zpracují jen v prohlížeči. Stránka je nikam neodesílá a po obnovení je neuchovává.</p></details><a href="#top">↑ nahoru</a></footer>
+</details><details id="privacy"><summary>Soukromí a cookies</summary><p>Portfolio nepoužívá vlastní cookies, analytiku ani reklamu. Posledních 20 platných příkazů zůstává v paměti této stránky. Stránka je nikam neodesílá a po obnovení je neuchovává.</p></details><a href="#top">↑ nahoru</a></footer>
 </body></html>

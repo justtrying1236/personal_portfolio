@@ -20,20 +20,46 @@ describe('terminál',()=>{
  ['',error],['   ',error],['<img>',error],['lsx',error],['a'.repeat(80),error],['ls ./jiné',error],['help clear',error],['constructor',error]
  ];
  for(const [input,expected] of cases)test(JSON.stringify(input),()=>assert.deepEqual(interpret(input),expected));
- test('help popisuje všechny volby',()=>assert.deepEqual(interpret('Help')[0].split('\n').map(x=>x.split(' ')[0]),['whoami','ls','help','clear']));
+ test('help a man popisují příkazy',()=>{
+  const text=interpret('Help')[0];
+  assert.equal(interpret('man')[0],text);
+  for(const name of ['whoami','ls','help','clear','theme','history','source','github','neofetch','uptime','skills','cat about.txt'])assert(text.includes(name));
+ });
  test('výsledky nejsou sdílené',()=>{const r=interpret('ls');r[0]='x';assert.deepEqual(interpret('ls'),['portfolio/','projects'])});
  function setup(){
   let focus;const frames=[],els={},handlers={};
   const get=id=>els[id]??={dataset:{},focus(){focus=id},select(){this.selected=true},setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]},scrollIntoView(){assert.equal(focus,id)},addEventListener(k,f){handlers[id+k]=f}};
   const buttons=['whoami','ls','help','clear'].map(textContent=>Object.assign(get(textContent),{textContent}));
   const run=terminal({querySelector:get,querySelectorAll:()=>buttons,getElementById:get},cb=>frames.push(cb));
-  return {run,handlers,focus:()=>focus,flush:()=>frames.splice(0).forEach(f=>f()),input:get('#cmd'),out:get('output'),details:get('#projects details')};
+  return {get,run,handlers,focus:()=>focus,flush:()=>frames.splice(0).forEach(f=>f()),input:get('#cmd'),out:get('output'),details:get('#projects details')};
  }
  for(const [name,target] of [['ls','projects'],['whoami','about'],['help','#cmd'],['clear','#cmd']])test('tlačítko '+name,()=>{
   const t=setup();t.handlers[name+'click']();t.flush();assert.equal(t.focus(),target);assert.equal(t.out.textContent,interpret(name)[0]);assert.equal(!!t.details.open,name==='ls');
  });
  test('chybný vstup lze opravit',()=>{const t=setup();t.input.value='x';t.run('x');t.flush();assert.equal(t.input.value,'x');assert(t.input.selected);assert.equal(t.input['aria-invalid'],'true');assert.equal(t.input['aria-describedby'],'hint result');t.handlers['#cmdinput']();assert.equal(t.input['aria-invalid'],undefined);assert.equal(t.input['aria-describedby'],'hint')});
  test('odeslání zabrání načtení nové stránky',()=>{const t=setup();let prevented=false;t.input.value='ls';t.handlers.formsubmit({preventDefault(){prevented=true}});assert(prevented);assert.equal(t.input.value,'');assert(t.details.open)});
+ test('historie má limit a ignoruje neplatný vstup',()=>{
+  const t=setup();t.run('whoami');for(let i=0;i<20;i++)t.run('skills');
+  t.run('neplatný vstup');t.run('history');t.flush();
+  assert.equal(t.out.textContent.split('\n').length,20);assert(!t.out.textContent.includes('whoami'));assert(!t.out.textContent.includes('neplatný'));
+ });
+ test('šipky vrací rozepsaný příkaz',()=>{
+  const t=setup();t.run('ls');t.input.value='roz';
+  const press=key=>t.handlers['#cmdkeydown']({key,preventDefault(){}});
+  press('ArrowUp');assert.equal(t.input.value,'ls');press('ArrowDown');assert.equal(t.input.value,'roz');
+ });
+ test('monitor a motivy',()=>{
+  const t=setup();t.handlers['.machineclick']();assert.equal(t.focus(),'#cmd');
+  t.run('whoami');assert.equal(t.get('.machine')['data-screen'],'heart');
+  t.run('ls -la');assert.equal(t.get('.machine')['data-screen'],'folder');
+  for(const mode of ['light','dark','system','contrast']){t.run('theme '+mode);assert.equal(t.get('#theme').value,mode)}
+  t.run('theme xyz');assert.equal(t.get('#theme').value,'contrast');
+ });
+ test('externí odkazy a čas',()=>{
+  const t=setup();t.run('source');assert.equal(t.get('#destination').href,'https://github.com/justtrying1236/personal_portfolio');
+  t.run('github');assert.equal(t.get('#destination').href,'https://github.com/justtrying1236');
+  t.run('clear');assert(t.get('#destination').hidden);assert.match(interpret('uptime',[],125)[0],/2 min 5 s/);
+ });
  test('clear zruší čekající zprávu',()=>{const t=setup();t.run('help');t.run('clear');t.flush();assert.equal(t.out.textContent,'')});
  test('poslední příkaz má přednost',()=>{const t=setup();t.run('x');t.run('whoami');t.flush();assert.equal(t.out.textContent,'Student informatiky');assert.equal(t.input['aria-invalid'],'false')});
  test('opakovaná chyba se znovu vypíše',()=>{const t=setup();for(let i=0;i<2;i++){t.run('x');assert.equal(t.out.textContent,'');t.flush();assert.equal(t.out.textContent,error[0])}});
@@ -132,4 +158,12 @@ test('ikony prohlížeče a plochy',()=>{
  assert.deepEqual([ico[6],ico[22],ico[38]],[16,32,48]);
  const png=fs.readFileSync(path.join(__dirname,'apple-touch-icon.png'));
  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[180,180]);
+});
+for(const code of [400,401,403,404,410,429,500,502,503,504])test('Chybová stránka '+code,()=>{
+ const conf=fs.readFileSync(path.join(__dirname,'.htaccess'),'utf8');
+ assert(conf.split('\n').includes('ErrorDocument '+code+' /'+code+'.html'));
+ const page=fs.readFileSync(path.join(__dirname,code+'.html'),'utf8');
+ assert(page.includes('<strong>'+code+'</strong>'));
+ assert(page.includes('href="/"'));
+ assert(page.includes('content="noindex"'));
 });
